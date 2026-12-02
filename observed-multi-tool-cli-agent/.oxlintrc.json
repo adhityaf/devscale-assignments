@@ -1,0 +1,181 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": ["node_modules", "dist", "logs", "lens", "*.sqlite"],
+  "jsPlugins": ["./tooling/oxlint/plugin.mjs"],
+  "rules": {
+    "zstack/layer-boundaries": [
+      "error",
+      {
+        "layers": [
+          {
+            "name": "config",
+            "files": ["src/config/**"],
+            "allow": ["config"]
+          },
+          {
+            "name": "db",
+            "files": ["src/db/**"],
+            "allow": ["db"]
+          },
+          {
+            "name": "privacy",
+            "files": ["src/privacy/**"],
+            "allow": ["privacy"]
+          },
+          {
+            "name": "providers",
+            "files": ["src/providers/**"],
+            "allow": ["providers", "privacy"]
+          },
+          {
+            "name": "loggers",
+            "files": ["src/loggers/**"],
+            "allow": ["loggers", "config", "privacy"]
+          },
+          {
+            "name": "observability",
+            "files": ["src/observability/**"],
+            "allow": ["observability", "loggers"]
+          },
+          {
+            "name": "agent",
+            "files": ["src/agent/**"],
+            "allow": ["agent", "db", "providers", "loggers", "observability"]
+          },
+          {
+            "name": "pipelines",
+            "files": ["src/pipelines/**"],
+            "allow": ["pipelines", "db", "providers"]
+          },
+          {
+            "name": "server",
+            "files": ["src/server/**"],
+            "allow": ["server", "pipelines", "db"]
+          },
+          {
+            "name": "cli",
+            "files": ["src/cli/**"],
+            "allow": [
+              "cli",
+              "agent",
+              "pipelines",
+              "db",
+              "providers",
+              "loggers",
+              "observability",
+              "config"
+            ]
+          }
+        ]
+      }
+    ],
+    "zstack/vendor-boundaries": [
+      "error",
+      {
+        "rules": [
+          {
+            "packages": ["bun:sqlite"],
+            "allowIn": ["src/db/**"],
+            "message": "Keep SQLite access inside src/db."
+          },
+          {
+            "packages": ["@anvia/core/redaction"],
+            "allowIn": ["src/privacy/**"],
+            "message": "Use the shared redactor from src/privacy."
+          },
+          {
+            "packages": ["@anvia/openai", "@anvia/openai/**"],
+            "allowIn": ["src/providers/**"],
+            "message": "Create model clients in src/providers."
+          },
+          {
+            "packages": ["@anvia/lens", "@anvia/lens/**"],
+            "allowIn": ["src/observability/**"],
+            "message": "Use the shared Lens client from src/observability."
+          },
+          {
+            "packages": ["@anvia/logger", "@anvia/logger/**"],
+            "allowIn": ["src/loggers/**"],
+            "message": "Use the shared logger from src/loggers."
+          },
+          {
+            "packages": ["@anvia/studio", "@anvia/studio/**"],
+            "allowIn": ["src/server/**"],
+            "message": "Anvia Studio belongs to src/server."
+          },
+          {
+            "packages": ["@clack/prompts"],
+            "allowIn": ["src/cli/**"],
+            "message": "Terminal prompts belong to src/cli."
+          }
+        ]
+      }
+    ],
+    "zstack/no-comments": "error",
+    "zstack/no-conditional-spread": "error",
+    "zstack/no-atom-import": "error",
+    "zstack/no-barrel-file": "error",
+    "zstack/no-base-ui-outside-ui": "error",
+    "zstack/no-native-primitives": "error",
+    "zstack/padded-if": "error",
+    "eqeqeq": ["error", "smart"],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "no-inline-comments": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "error",
+    "no-useless-return": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "unicorn/prefer-includes": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/throw-new-error": "error",
+    "zstack/no-reduce-accumulator-copy": "error",
+    "zstack/no-reflect-apply": "error",
+    "zstack/no-reflect-get": "error",
+    "zstack/no-array-filter-map": "error",
+    "zstack/no-chained-type-assertions": "error",
+    "zstack/no-unknown-type-aliases": "error",
+    "zstack/no-module-mocking": "error",
+    "oxc/no-accumulating-spread": "error",
+    "no-await-in-loop": "off",
+    "no-shadow": "off",
+    "no-underscore-dangle": "off",
+    "no-unmodified-loop-condition": "off",
+    "import/no-unassigned-import": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-fill-with-reference-type": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/prefer-array-find": "off",
+    "unicorn/prefer-set-has": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/ui/**"],
+      "rules": {
+        "zstack/no-native-primitives": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "test/**", "e2e/**", "**/testing/**"],
+      "rules": {
+        "zstack/no-chained-type-assertions": "off",
+        "zstack/layer-boundaries": "off",
+        "zstack/vendor-boundaries": "off"
+      }
+    }
+  ]
+}

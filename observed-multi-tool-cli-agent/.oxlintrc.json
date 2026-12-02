@@ -23,14 +23,19 @@
             "allow": ["db"]
           },
           {
+            "name": "privacy",
+            "files": ["src/privacy/**"],
+            "allow": ["privacy"]
+          },
+          {
             "name": "providers",
             "files": ["src/providers/**"],
-            "allow": ["providers"]
+            "allow": ["providers", "privacy"]
           },
           {
             "name": "loggers",
             "files": ["src/loggers/**"],
-            "allow": ["loggers", "config"]
+            "allow": ["loggers", "config", "privacy"]
           },
           {
             "name": "observability",
@@ -77,6 +82,11 @@
             "packages": ["bun:sqlite"],
             "allowIn": ["src/db/**"],
             "message": "Keep SQLite access inside src/db."
+          },
+          {
+            "packages": ["@anvia/core/redaction"],
+            "allowIn": ["src/privacy/**"],
+            "message": "Use the shared redactor from src/privacy."
           },
           {
             "packages": ["@anvia/openai", "@anvia/openai/**"],

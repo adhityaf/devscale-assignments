@@ -6,5 +6,7 @@ CREATE TABLE IF NOT EXISTS abstractions (
   methodology TEXT,
   results TEXT,
   conclusion TEXT,
-  keywords TEXT
+  keywords TEXT,
+  deleted_at TEXT,
+  deleted_by TEXT
 );

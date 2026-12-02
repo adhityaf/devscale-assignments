@@ -9,6 +9,7 @@ Repo ini akan bertambah seiring materi dan tugas yang dikerjakan.
 | Folder | Deskripsi | Dokumentasi |
 | --- | --- | --- |
 | [`pipeline/`](./pipeline/) | Tiga pipeline AI untuk mengekstrak abstrak ilmiah, mencocokkan judul penelitian, dan menjelaskan isi abstrak. Menggunakan TypeScript, Bun, Anvia, dan SQLite. | [README pipeline](./pipeline/README.md) |
+| [`observed-multi-tool-cli-agent/`](./observed-multi-tool-cli-agent/) | Tugas Day 6: CLI agent dengan tool lookup, tool hapus yang butuh approval, perbandingan `reasoningEffort` dan `toolConcurrency`, serta tracing di Anvia Lens. Bukti submission ada di folder `submission/`. | [README agent](./observed-multi-tool-cli-agent/README.md) |
 
 ## Mulai menggunakan
 
@@ -32,15 +33,34 @@ bun install
 
 Lanjutkan dengan [konfigurasi dan petunjuk menjalankan pipeline](./pipeline/README.md#menjalankan).
 
+Untuk observed multi-tool CLI agent:
+
+```bash
+cd observed-multi-tool-cli-agent
+bun install
+cp .env.example .env
+bun run agent
+```
+
+Isi API key di `.env` sebelum menjalankan. Tracing butuh Anvia Lens lokal; cara
+menyiapkannya ada di [README agent](./observed-multi-tool-cli-agent/README.md#producing-the-submission).
+
 ## Struktur repo
 
 ```text
 devscale-assignments/
 ├── README.md
-└── pipeline/
+├── pipeline/
+│   ├── README.md
+│   ├── package.json
+│   └── src/
+└── observed-multi-tool-cli-agent/
     ├── README.md
     ├── package.json
-    └── src/
+    ├── lens/          # Docker Compose untuk Anvia Lens lokal
+    ├── src/
+    ├── submission/    # Bukti submission Day 6, satu halaman per item
+    └── tooling/       # Custom lint rules
 ```
 
 Assignment berikutnya ditambahkan sebagai folder baru di root, disertai README

@@ -1,4 +1,27 @@
-# Scientific abstract reader pipeline
+# Research Agent — Day 8
+
+Given a topic, the agent searches public sources, reads relevant pages, computes a quantitative finding in a disposable Docker container, and saves a cited Markdown report in `./output/`.
+
+## Run web research
+
+1. Install Bun 1.4.3+ and start Docker. From this folder, run `bun install --frozen-lockfile`.
+2. Copy `.env.example` to `.env`. Set `BASE_URL` and `API_KEY` for an OpenAI-compatible gateway. Set `RESEARCH_MODEL` if the gateway does not serve `gpt-6-luna`. Set `TAVILY_API_KEY` for broad web search; otherwise discovery uses English Wikipedia. Fetch can read public HTTP(S) sources beyond Wikipedia.
+3. Start Lens using the [setup below](#producing-the-submission). Research can run without Lens; evals require the Lens URL and project keys.
+
+```sh
+bun run research "Use Apollo 11 and Apollo 12 landing dates to calculate the elapsed days between both landings."
+bun run eval
+```
+
+Use a question with a quantitative comparison. Each completed run prints a `Usage:` line with token counts and tool statistics. Every run needs a successful search, fetch, and sandbox calculation before it can save a report. Docker has no network; the host filesystem writer receives only the final report after the secret guardrail allows it. The sandbox is destroyed even when research fails.
+
+The eval suite runs the same research workflow on two topics and grades the saved Markdown with `notBlank`, three `toolCalled` checks, and one LLM judge. It reports scores to Lens and exits nonzero for failed cases or reporter errors. Use the printed trace IDs to find scores in Lens. Only publish reports and logs that have been reviewed.
+
+## Day 6 starter (retained)
+
+Cited below are the original CLI commands, pipeline documentation, and Day 6 evidence. They are separate from the web research workflow.
+
+### Scientific abstract reader pipeline
 
 This project uses Anvia to extract abstracts into SQLite, compare them with a
 research title, and explain their content. Every pipeline has at least two

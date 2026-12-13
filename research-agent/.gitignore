@@ -5,6 +5,9 @@ node_modules
 out
 dist
 *.tgz
+/output/*
+!/output/apollo-landing-gap.md
+!/output/bitcoin-emission-halving.md
 
 # code coverage
 coverage

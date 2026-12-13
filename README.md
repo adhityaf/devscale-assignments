@@ -9,6 +9,7 @@ Repo ini akan bertambah seiring materi dan tugas yang dikerjakan.
 | Folder | Deskripsi | Dokumentasi |
 | --- | --- | --- |
 | [`pipeline/`](./pipeline/) | Tiga pipeline AI untuk mengekstrak abstrak ilmiah, mencocokkan judul penelitian, dan menjelaskan isi abstrak. Menggunakan TypeScript, Bun, Anvia, dan SQLite. | [README pipeline](./pipeline/README.md) |
+| [`research-agent/`](./research-agent/) | Agen riset web Day 8: analisis di Docker, laporan Markdown, dan eval di Anvia Lens. | [README research agent](./research-agent/README.md) |
 | [`observed-multi-tool-cli-agent/`](./observed-multi-tool-cli-agent/) | Tugas Day 6: CLI agent dengan tool lookup, tool hapus yang butuh approval, perbandingan `reasoningEffort` dan `toolConcurrency`, serta tracing di Anvia Lens. Bukti submission ada di folder `submission/`. | [README agent](./observed-multi-tool-cli-agent/README.md) |
 
 ## Mulai menggunakan

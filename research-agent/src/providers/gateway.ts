@@ -1,17 +1,7 @@
 import { ModelListingError, type ListedModel } from "@anvia/core/model-listing";
-import { OpenAIClient } from "@anvia/openai";
+import { createGatewayClient } from "./gateway-connection.ts";
 
-const BASE_URL = Bun.env.BASE_URL;
-const API_KEY = Bun.env.API_KEY;
-
-if (!BASE_URL || !API_KEY) {
-  throw new Error("BASE_URL and API_KEY must be set in .env.");
-}
-
-export const gatewayClient = new OpenAIClient({
-  apiKey: API_KEY,
-  baseUrl: BASE_URL,
-});
+export const gatewayClient = createGatewayClient();
 
 function listingHint(statusCode: number | undefined) {
   if (statusCode === 401 || statusCode === 403) return " Check API_KEY in .env.";

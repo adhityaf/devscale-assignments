@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Extract an abstract</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111214;
+        --surface: #1b1d20;
+        --fg: #f1f0eb;
+        --muted: #b7b8bc;
+        --border: #555a63;
+        --accent: #c3dfc8;
+        --error: #ffb4ab;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          1rem/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 76ch;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+      nav {
+        margin-bottom: 2rem;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+      }
+      h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        margin: 0 0 0.75rem;
+      }
+      h2 {
+        margin-top: 2rem;
+        font-size: 1.4rem;
+      }
+      p,
+      #status {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 1.75rem 0 0.5rem;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 20rem;
+        resize: vertical;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        background: var(--surface);
+        color: var(--fg);
+        padding: 1rem;
+        font: inherit;
+        caret-color: var(--accent);
+      }
+      textarea::placeholder {
+        color: var(--muted);
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        background: var(--surface);
+        color: var(--fg);
+        font: inherit;
+      }
+      blockquote {
+        margin: 0.5rem 0;
+        padding-left: 1rem;
+        border-left: 1px solid var(--border);
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      button {
+        margin-top: 1rem;
+        border: 1px solid var(--accent);
+        border-radius: 0.375rem;
+        padding: 0.75rem 1.25rem;
+        background: var(--accent);
+        color: var(--bg);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.1);
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      #status[data-error="true"] {
+        color: var(--error);
+      }
+      dt {
+        font-weight: 600;
+        margin-top: 1.25rem;
+      }
+      dd {
+        margin: 0.25rem 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><a href="/pipelines">Open the pipelines in Studio</a></nav>
+      <h1>Extract an abstract</h1>
+      <p>
+        Paste the abstract directly, without JSON. The original text and its extraction are saved to
+        SQLite.
+      </p>
+      <form id="abstract-form">
+        <label for="abstract">Abstract text</label>
+        <textarea
+          id="abstract"
+          name="text"
+          required
+          maxlength="100000"
+          aria-describedby="input-help"
+          placeholder="Paste the full abstract, including keywords if available."
+        ></textarea>
+        <p id="input-help">
+          At most 100,000 characters. Each extraction uses an AI model API and the provider may
+          charge for it.
+        </p>
+        <button type="submit">Extract and save</button>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section id="result" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading">Extraction result</h2>
+        <p id="saved-id"></p>
+        <dl id="fields"></dl>
+        <p>
+          Enter this ID in the <code>abstractionId</code> field in Studio to compare a topic or
+          explain the abstract.
+        </p>
+      </section>
+      <section aria-labelledby="compare-heading">
+        <h2 id="compare-heading">Compare a title with an abstract</h2>
+        <p>
+          The ID fills in automatically after an extraction. You can also use the ID of any stored
+          abstract.
+        </p>
+        <form id="compare-form">
+          <label for="abstraction-id">Stored abstract ID</label>
+          <input id="abstraction-id" name="abstractionId" type="number" min="1" step="1" required />
+          <label for="research-title">Your research title</label>
+          <input id="research-title" name="title" type="text" maxlength="2000" required />
+          <button type="submit">Compare title</button>
+        </form>
+        <p id="compare-status" role="status" aria-live="polite"></p>
+        <section id="comparison" aria-labelledby="comparison-heading" hidden>
+          <h3 id="comparison-heading">Comparison result</h3>
+          <p id="verdict"></p>
+          <p id="comparison-reason"></p>
+          <dl id="comparison-aspects"></dl>
+          <p id="missing-aspects"></p>
+          <p id="recommendation"></p>
+        </section>
+      </section>
+    </main>
+    <script>
+      const form = document.querySelector("#abstract-form");
+      const button = form.querySelector("button");
+      const status = document.querySelector("#status");
+      const result = document.querySelector("#result");
+      const labels = {
+        background: "Background",
+        objective: "Objective",
+        methodology: "Methodology",
+        results: "Results",
+        conclusion: "Conclusion",
+        keywords: "Keywords",
+      };
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = document.querySelector("#abstract").value;
+        if (!text.trim()) {
+          status.textContent = "The abstract text must not be empty.";
+          status.dataset.error = "true";
+          return;
+        }
+        button.disabled = true;
+        form.setAttribute("aria-busy", "true");
+        status.dataset.error = "false";
+        status.textContent = "Extracting the abstract and saving the result…";
+        result.hidden = true;
+        try {
+          const response = await fetch("/abstract", {
+            method: "POST",
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+            body: text,
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Extraction failed. Try again.");
+          document.querySelector("#saved-id").textContent = "Abstract ID: " + data.id;
+          document.querySelector("#abstraction-id").value = String(data.id);
+          const fields = document.querySelector("#fields");
+          fields.replaceChildren();
+          for (const [key, label] of Object.entries(labels)) {
+            const title = document.createElement("dt");
+            const value = document.createElement("dd");
+            title.textContent = label;
+            value.textContent = data[key] ?? "Not stated in the abstract.";
+            fields.append(title, value);
+          }
+          result.hidden = false;
+          status.textContent = "The abstract was extracted and saved.";
+        } catch (error) {
+          status.dataset.error = "true";
+          status.textContent =
+            error instanceof Error
+              ? error.message
+              : "Could not reach the server. Check Studio and try again.";
+        } finally {
+          button.disabled = false;
+          form.removeAttribute("aria-busy");
+        }
+      });
+      document.querySelector("#compare-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const compareForm = event.currentTarget;
+        const compareButton = compareForm.querySelector("button");
+        const compareStatus = document.querySelector("#compare-status");
+        const comparison = document.querySelector("#comparison");
+        compareButton.disabled = true;
+        compareForm.setAttribute("aria-busy", "true");
+        compareStatus.textContent = "Comparing the title with evidence in the abstract…";
+        comparison.hidden = true;
+        try {
+          const response = await fetch("/abstract/compare", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              abstractionId: Number(document.querySelector("#abstraction-id").value),
+              title: document.querySelector("#research-title").value,
+            }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "The comparison failed.");
+          const verdicts = {
+            relevant: "Relevant",
+            partially_relevant: "Partially relevant",
+            not_relevant: "Not relevant",
+            insufficient_information: "Not enough information",
+          };
+          const aspects = {
+            focus: "Research focus",
+            object: "Research object",
+            method: "Method",
+            context: "Context",
+          };
+          const statuses = {
+            match: "Match",
+            mismatch: "Mismatch",
+            not_stated: "Not stated in the abstract",
+            not_applicable: "Not stated in the title",
+          };
+          document.querySelector("#verdict").textContent = verdicts[data.relevance];
+          document.querySelector("#comparison-reason").textContent = data.reason;
+          const list = document.querySelector("#comparison-aspects");
+          list.replaceChildren();
+          for (const item of data.comparisons) {
+            const term = document.createElement("dt");
+            term.textContent = aspects[item.aspect] + " — " + statuses[item.status];
+            const detail = document.createElement("dd");
+            detail.textContent =
+              "Title: " +
+              (item.titleRequirement ?? "Not specified") +
+              "\nAbstract: " +
+              (item.abstractCoverage ?? "Not stated");
+            for (const quote of item.evidence) {
+              const evidence = document.createElement("blockquote");
+              evidence.textContent = quote;
+              detail.append(evidence);
+            }
+            list.append(term, detail);
+          }
+          document.querySelector("#missing-aspects").textContent = data.missingAspects.length
+            ? "Not yet covered: " + data.missingAspects.join("; ")
+            : "The model found no title aspect left uncovered.";
+          document.querySelector("#recommendation").textContent = data.recommendation;
+          comparison.hidden = false;
+          compareStatus.textContent =
+            "Comparison finished. This rates topic fit, not the paper's scientific quality.";
+        } catch (error) {
+          compareStatus.textContent =
+            error instanceof Error
+              ? error.message
+              : "The comparison failed. Check your connection and try again.";
+        } finally {
+          compareButton.disabled = false;
+          compareForm.removeAttribute("aria-busy");
+        }
+      });
+    </script>
+  </body>
+</html>

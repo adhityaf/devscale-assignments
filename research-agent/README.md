@@ -17,6 +17,12 @@ Use a question with a quantitative comparison. Each completed run prints a `Usag
 
 The eval suite runs the same research workflow on two topics and grades the saved Markdown with `notBlank`, three `toolCalled` checks, and one LLM judge. It reports scores to Lens and exits nonzero for failed cases or reporter errors. Use the printed trace IDs to find scores in Lens. Only publish reports and logs that have been reviewed.
 
+### Day 8 submission
+
+- Generated reports: [Apollo landing gap](output/apollo-landing-gap.md) and [Bitcoin block subsidy](output/bitcoin-emission-halving.md).
+- [Terminal evidence](submission/day-8-eval.txt): `usageHook` output, trace IDs, and eval results.
+- [Lens screenshot](submission/day-8-lens.webp): 100% pass, 2 cases, 10 results.
+
 ## Day 6 starter (retained)
 
 Cited below are the original CLI commands, pipeline documentation, and Day 6 evidence. They are separate from the web research workflow.

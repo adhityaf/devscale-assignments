@@ -16,7 +16,7 @@ Setiap laporan dibuat dalam Bahasa Indonesia (`--language id`) dari workspace te
 - Evaluasi: `bun run eval` lulus 3/3 kasus dan 27/27 metrik, lalu dilaporkan ke Anvia Lens lokal.
 - Screenshot Lens: [daftar run evaluasi](lens-eval-runs.png) dan [detail run evaluasi](lens-eval-detail.png).
 
-## Output usage hook
+## Data penggunaan `usageHook`
 
 | Study                | Run ID                                 | Input tokens | Output tokens | Total tokens | Cached input | Agent tokens |
 | -------------------- | -------------------------------------- | -----------: | ------------: | -----------: | -----------: | -----------: |
@@ -38,6 +38,6 @@ Angka ini disalin dari output terminal tiga run yang selesai. Data tersebut adal
 
 - Suite: `day-8-academic-research`
 - Run Lens: `7242b57e-880a-414a-a153-ee16b72c9e03`
-- Cases: 3 total / 3 pass / 0 fail / 0 invalid
-- Metrics: 27 total / 27 pass / 0 fail / 0 invalid
+- Kasus: 3 total / 3 pass / 0 fail / 0 invalid
+- Metrik: 27 total / 27 pass / 0 fail / 0 invalid
 - Trace IDs: `4c67e46c973e96f7f74f06cfd2534fac` (traffic), `abb422bd1685d809bfc272e1a4e06c81` (cash), `e4f5d4924a79ecba0d74d71f7032f1c2` (methylene)

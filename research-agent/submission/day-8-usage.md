@@ -1,6 +1,6 @@
-# Day 8 — Log usage hook
+# Day 8 — Log `usageHook`
 
-Berikut output `usageHook` dari tiga run riset yang selesai. Setiap run memakai lima paper dan menghasilkan laporan berbahasa Indonesia.
+Berikut output mentah `usageHook` dari tiga run riset yang selesai. Setiap run memakai lima paper dan menghasilkan laporan berbahasa Indonesia.
 
 ## Computer Science
 

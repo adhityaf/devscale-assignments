@@ -34,6 +34,22 @@ bun install
 
 Lanjutkan dengan [konfigurasi dan petunjuk menjalankan pipeline](./pipeline/README.md#menjalankan).
 
+Untuk Research Agent (Day 8):
+
+```bash
+cd research-agent
+bun install --frozen-lockfile
+cp .env.example .env
+```
+
+Isi `BASE_URL` dan `API_KEY` untuk provider model OpenAI-compatible di `.env`, lalu jalankan:
+
+```bash
+bun run research --workspace ./thesis
+```
+
+Research Agent dapat berjalan tanpa Lens. Untuk menjalankan evaluasi Day 8 dengan tracing, nyalakan Anvia Lens lokal terlebih dahulu, isi `ANVIA_LENS_BASE_URL`, `ANVIA_LENS_PUBLIC_KEY`, dan `ANVIA_LENS_SECRET_KEY` di `.env`, lalu jalankan `bun run eval`. Detail setup tersedia di [README Research Agent](./research-agent/README.md#producing-the-submission).
+
 Untuk observed multi-tool CLI agent:
 
 ```bash
@@ -55,6 +71,13 @@ devscale-assignments/
 │   ├── README.md
 │   ├── package.json
 │   └── src/
+├── research-agent/
+│   ├── README.md
+│   ├── package.json
+│   ├── src/
+│   ├── output/        # Laporan Markdown hasil riset
+│   ├── submission/    # Bukti submission Day 8
+│   └── lens/          # Docker Compose untuk Anvia Lens lokal
 └── observed-multi-tool-cli-agent/
     ├── README.md
     ├── package.json

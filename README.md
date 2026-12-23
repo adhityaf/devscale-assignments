@@ -6,10 +6,10 @@ Repo ini akan bertambah seiring materi dan tugas yang dikerjakan.
 
 ## Daftar assignment
 
-| Folder | Deskripsi | Dokumentasi |
-| --- | --- | --- |
-| [`pipeline/`](./pipeline/) | Tiga pipeline AI untuk mengekstrak abstrak ilmiah, mencocokkan judul penelitian, dan menjelaskan isi abstrak. Menggunakan TypeScript, Bun, Anvia, dan SQLite. | [README pipeline](./pipeline/README.md) |
-| [`research-agent/`](./research-agent/) | Day 8: pencarian paper akademis, matriks literatur, dan analisis celah penelitian dalam workspace SQLite. | [README research agent](./research-agent/README.md) |
+| Folder                                                               | Deskripsi                                                                                                                                                                                                   | Dokumentasi                                               |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [`pipeline/`](./pipeline/)                                           | Tiga pipeline AI untuk mengekstrak abstrak ilmiah, mencocokkan judul penelitian, dan menjelaskan isi abstrak. Menggunakan TypeScript, Bun, Anvia, dan SQLite.                                               | [README pipeline](./pipeline/README.md)                   |
+| [`research-agent/`](./research-agent/)                               | Day 8: pencarian paper akademis, matriks literatur, dan analisis celah penelitian dalam workspace SQLite.                                                                                                   | [README research agent](./research-agent/README.md)       |
 | [`observed-multi-tool-cli-agent/`](./observed-multi-tool-cli-agent/) | Tugas Day 6: CLI agent dengan tool lookup, tool hapus yang butuh approval, perbandingan `reasoningEffort` dan `toolConcurrency`, serta tracing di Anvia Lens. Bukti submission ada di folder `submission/`. | [README agent](./observed-multi-tool-cli-agent/README.md) |
 
 ## Mulai menggunakan
@@ -79,12 +79,12 @@ devscale-assignments/
 │   ├── submission/    # Bukti submission Day 8
 │   └── lens/          # Docker Compose untuk Anvia Lens lokal
 └── observed-multi-tool-cli-agent/
-    ├── README.md
-    ├── package.json
-    ├── lens/          # Docker Compose untuk Anvia Lens lokal
-    ├── src/
-    ├── submission/    # Bukti submission Day 6, satu halaman per item
-    └── tooling/       # Custom lint rules
+   ├── README.md
+   ├── package.json
+   ├── lens/          # Docker Compose untuk Anvia Lens lokal
+   ├── src/
+   ├── submission/    # Bukti submission Day 6, satu halaman per item
+   └── tooling/       # Custom lint rules
 ```
 
 Assignment berikutnya ditambahkan sebagai folder baru di root, disertai README

@@ -56,11 +56,16 @@ bun run research "Your research title" --workspace ./thesis --limit 5 --language
 
 ## Opsi CLI research
 
-| Pipeline              | Pattern                   | Stages                                                                                        |
-| --------------------- | ------------------------- | --------------------------------------------------------------------------------------------- |
-| `extract-abstraction` | Extraction                | Prepare the text, extract with a schema, save to SQLite                                       |
-| `match-topic`         | Structured LLM assessment | Load the abstract, then ask the LLM to rate how well the title fits and recommend a next step |
-| `explain-abstract`    | Evaluator-optimizer       | Load the abstract, draft an explanation, evaluate it, revise at most once, and check again    |
+| Opsi                 | Fungsi                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `--workspace <path>` | Memilih folder untuk SQLite database, report, dan PDF optional.                    |
+| `--limit 1..20`      | Menentukan jumlah paper baru yang diminta; default `5`.                            |
+| `--language en\|id`  | Memilih bahasa report; default `en`, `id` menghasilkan narasi Bahasa Indonesia.    |
+| `--year-from YYYY`   | Membatasi publication date paling awal.                                            |
+| `--year-to YYYY`     | Membatasi publication date paling akhir.                                           |
+| `--pdf`              | Meminta open-access HTTPS PDF secara opt-in, maksimal 20 MiB per file.             |
+| `--yes`              | Melewati konfirmasi workspace pada noninteractive run.                             |
+| `--reset`            | Menghapus seluruh research data dalam workspace, termasuk report, PDF, dan export. |
 
 Discovery melakukan paging pada hasil OpenAlex dan dapat memperluas search terms sampai target paper tercapai atau kandidat habis. Jika target tidak tercapai, status run dicatat sebagai `partial`.
 
@@ -209,11 +214,11 @@ Folder ini juga mempertahankan pipeline dan observed multi-tool CLI dari assignm
 
 Project menggunakan Anvia untuk mengekstrak abstrak ke SQLite, mencocokkan abstract dengan research title, dan menjelaskan isi abstract. Setiap pipeline memiliki minimal dua chained `.step()` stages.
 
-- **One flat result shape.** Success: `{ ok: true, ...fields }`. Failure:
-  `{ ok: false, code, error, hint, retryable }`. Tool inputs are only `query` or
-  `id`.
-- **Errors that teach.** `hint` always names the next step, including "stop and
-  report" when retrying cannot help:
+| Pipeline              | Pattern                   | Fungsi                                                                                  |
+| --------------------- | ------------------------- | --------------------------------------------------------------------------------------- |
+| `extract-abstraction` | Extraction                | Menyiapkan text, mengekstrak field dengan schema, lalu menyimpan ke SQLite.             |
+| `match-topic`         | Structured LLM assessment | Memuat abstract, menilai kecocokan title, dan memberi rekomendasi next step.            |
+| `explain-abstract`    | Evaluator-optimizer       | Membuat explanation, mengevaluasinya terhadap sumber, lalu merevisi maksimal satu kali. |
 
 ### Interactive CLI
 
@@ -250,7 +255,11 @@ bun run agent cache      # prompt cache bonus
 
 Observed agent menggunakan tiga tools terhadap SQLite yang sama:
 
-## SQLite storage
+| Tool               | Kind               | Fungsi                                              |
+| ------------------ | ------------------ | --------------------------------------------------- |
+| `search_abstracts` | Lookup             | Mencari abstract berdasarkan keyword.               |
+| `get_abstract`     | Lookup             | Mengambil detail abstract berdasarkan ID.           |
+| `delete_abstract`  | `requiresApproval` | Melakukan soft delete setelah approval di terminal. |
 
 `Lens` adalah observability backend untuk traces, spans, scores, dan `traceId`. `Pino` (`@anvia/logger`) menulis structured app log ke `logs/anvia.ndjson`. Audit log terpisah mencatat siapa yang memanggil tool dan argumennya.
 

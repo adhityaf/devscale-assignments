@@ -18,21 +18,21 @@ Setiap laporan dibuat dalam Bahasa Indonesia (`--language id`) dari workspace te
 
 ## Data penggunaan `usageHook`
 
-| Study                | Run ID                                 | Input tokens | Output tokens | Total tokens | Cached input | Agent tokens |
-| -------------------- | -------------------------------------- | -----------: | ------------: | -----------: | -----------: | -----------: |
-| Computer Science     | `4b4128e6-5366-4013-bcd6-8070fb7fb271` |       41,383 |        10,529 |       51,912 |       31,084 |        5,333 |
-| Financial Management | `1e1fe757-4152-4325-8083-9a50be85dc3e` |       40,745 |         7,964 |       48,709 |       31,040 |        4,999 |
-| Chemical Engineering | `56af4dec-c552-49bd-b4fc-b3b3fd711bb6` |       42,308 |         8,750 |       51,058 |       30,123 |        5,541 |
+| Bidang               | Run ID                                 | Token input | Token output | Total token | Input cached | Token agent |
+| -------------------- | -------------------------------------- | ----------: | -----------: | ----------: | -----------: | ----------: |
+| Computer Science     | `4b4128e6-5366-4013-bcd6-8070fb7fb271` |      41,383 |       10,529 |      51,912 |       31,084 |       5,333 |
+| Financial Management | `1e1fe757-4152-4325-8083-9a50be85dc3e` |      40,745 |        7,964 |      48,709 |       31,040 |       4,999 |
+| Chemical Engineering | `56af4dec-c552-49bd-b4fc-b3b3fd711bb6` |      42,308 |        8,750 |      51,058 |       30,123 |       5,541 |
 
 Angka ini disalin dari output terminal tiga run yang selesai. Data tersebut adalah catatan penggunaan, bukan hasil evaluasi Lens.
 
 ## Catatan run
 
-| Study                | Workspace                     | Status    | Papers | Language   | Report                                | Lens trace                         |
-| -------------------- | ----------------------------- | --------- | -----: | ---------- | ------------------------------------- | ---------------------------------- |
-| Computer Science     | `thesis/computer-science`     | completed |      5 | Indonesian | `output/traffic-flow-forecasting.md`  | `62f927e1d5dc6e35627e8138a915f76e` |
-| Financial Management | `thesis/financial-management` | completed |      5 | Indonesian | `output/cash-conversion-cycle.md`     | `702a39acdefb4b3465f61f4e345e3752` |
-| Chemical Engineering | `thesis/chemical-engineering` | completed |      5 | Indonesian | `output/methylene-blue-adsorption.md` | `7313111689edd83c99587758f0d67be7` |
+| Bidang               | Workspace                     | Status    | Paper | Bahasa           | Laporan                               | Lens trace                         |
+| -------------------- | ----------------------------- | --------- | ----: | ---------------- | ------------------------------------- | ---------------------------------- |
+| Computer Science     | `thesis/computer-science`     | completed |     5 | Bahasa Indonesia | `output/traffic-flow-forecasting.md`  | `62f927e1d5dc6e35627e8138a915f76e` |
+| Financial Management | `thesis/financial-management` | completed |     5 | Bahasa Indonesia | `output/cash-conversion-cycle.md`     | `702a39acdefb4b3465f61f4e345e3752` |
+| Chemical Engineering | `thesis/chemical-engineering` | completed |     5 | Bahasa Indonesia | `output/methylene-blue-adsorption.md` | `7313111689edd83c99587758f0d67be7` |
 
 ## Hasil evaluasi
 

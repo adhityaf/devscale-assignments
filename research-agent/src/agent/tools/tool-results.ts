@@ -5,6 +5,9 @@ export type ToolErrorCode =
   | "DELETED"
   | "NO_SOURCE"
   | "DB_BUSY"
+  | "RATE_LIMITED"
+  | "SOURCE_UNAVAILABLE"
+  | "TIMEOUT"
   | "AUDIT_UNAVAILABLE"
   | "INTERNAL";
 
@@ -141,6 +144,28 @@ export function deleteAbstractResult(id: number, actor: string, at: string) {
 export function toToolFailure(error: unknown): ToolFailure {
   const code =
     typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+
+  if (error instanceof Error && error.message === "OpenAlex HTTP 429") {
+    return fail(
+      "RATE_LIMITED",
+      "OpenAlex quota reached.",
+      "Wait for quota renewal or configure OPENALEX_API_KEY before restarting.",
+      true,
+    );
+  }
+
+  if (
+    error instanceof Error &&
+    (error.message.startsWith("OpenAlex HTTP") || error.message === "Cannot reach OpenAlex.")
+  ) {
+    const timeout = error.cause instanceof Error && error.cause.name === "TimeoutError";
+    return fail(
+      timeout ? "TIMEOUT" : "SOURCE_UNAVAILABLE",
+      error.message,
+      "Check OpenAlex access and retry after a delay.",
+      timeout || !error.message.startsWith("OpenAlex HTTP 4"),
+    );
+  }
 
   if (code.startsWith("SQLITE_BUSY") || code.startsWith("SQLITE_LOCKED")) {
     return fail(

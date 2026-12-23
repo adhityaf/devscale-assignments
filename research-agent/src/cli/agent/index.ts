@@ -3,6 +3,7 @@ import { initializeDatabase } from "../../db/sqlite.ts";
 import { APP_LOG_PATH, logger } from "../../loggers/app-logger.ts";
 import { AUDIT_LOG_PATH } from "../../loggers/audit-logger.ts";
 import { lens, LENS_CAPTURE_MODE } from "../../observability/lens.ts";
+import { runResearchCli } from "../web-research.ts";
 import { benchmarkConcurrency } from "./commands/bench.ts";
 import { promptCache } from "./commands/cache.ts";
 import { chat } from "./commands/chat.ts";
@@ -18,6 +19,7 @@ import {
   errorMessage,
   requireTty,
   SESSION_ID,
+  withAbort,
 } from "./context.ts";
 
 const COMMANDS = {
@@ -26,6 +28,7 @@ const COMMANDS = {
   bench: benchmarkConcurrency,
   chat,
   cache: promptCache,
+  research: (args: string[]) => runResearchCli(args, withAbort),
 } as const;
 
 type Command = keyof typeof COMMANDS;
@@ -51,6 +54,11 @@ async function menu() {
             label: "Bonus: prompt cache",
             hint: "GPT vs DeepSeek, 3 scenarios × 3 attempts",
           },
+          {
+            value: "research",
+            label: "Academic research",
+            hint: "discover papers and research gaps",
+          },
           { value: "exit", label: "Exit" },
         ],
       }),
@@ -68,11 +76,17 @@ async function menu() {
   }
 }
 
-async function runCommand(command: Command) {
+async function runCommand(command: Command, args: string[] = []) {
   const startedAt = performance.now();
   appLog.info("command started", { command });
   try {
-    await COMMANDS[command]();
+    if (command === "research") {
+      await COMMANDS.research(args);
+    } else {
+      initializeDatabase();
+      await COMMANDS[command]();
+    }
+
     appLog.info("command finished", {
       command,
       durationMs: Math.round(performance.now() - startedAt),
@@ -94,8 +108,7 @@ async function shutdown() {
 }
 
 async function main() {
-  initializeDatabase();
-  intro("Observed multi-tool CLI agent");
+  intro("Academic Research Assistant");
   log.info(
     `Model: ${AGENT_MODEL} · Lens: ${lens.enabled ? `enabled (${LENS_CAPTURE_MODE} capture, redacted)` : "disabled (ANVIA_LENS_* empty)"} · session: ${SESSION_ID}`,
   );
@@ -106,7 +119,7 @@ async function main() {
   if (command === undefined) {
     await menu();
   } else if (isCommand(command)) {
-    await runCommand(command);
+    await runCommand(command, process.argv.slice(3));
   } else {
     throw new Error(`Unknown command: ${command}. Options: ${Object.keys(COMMANDS).join(", ")}`);
   }

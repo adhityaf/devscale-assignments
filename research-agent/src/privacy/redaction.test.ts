@@ -101,4 +101,14 @@ describe("withPiiRedaction", () => {
 
     expect(JSON.stringify(sent[0])).not.toContain(EMAIL);
   });
+
+  test("keeps canonical OpenAlex citations while removing the same digits as a phone number", async () => {
+    const { model, sent } = recordingModel();
+    const citation = "<https://openalex.org/W7160377893>";
+    await withPiiRedaction(model).completion({
+      ...request,
+      chatHistory: [{ role: "user", content: `${citation} Call 7160377893 now` }],
+    });
+    expect(sent[0]?.chatHistory[0]?.content).toBe(`${citation} Call <redacted> now`);
+  });
 });

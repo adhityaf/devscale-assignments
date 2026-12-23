@@ -1,44 +1,85 @@
-import { Database } from "bun:sqlite";
-import { writeFile } from "node:fs/promises";
+import { Database, constants } from "bun:sqlite";
+import { readFileSync } from "node:fs";
 
-const schemaFile = Bun.file(new URL("./schema.sql", import.meta.url));
+const schemaVersion = 1;
+const schemaFile = new URL("./schema.sql", import.meta.url);
+const legacyColumns = {
+  original_text: "TEXT",
+  deleted_at: "TEXT",
+  deleted_by: "TEXT",
+  paper_id: "INTEGER REFERENCES papers (id)",
+  created_at: "TEXT",
+} as const;
 
-if (!(await schemaFile.exists())) {
+function needsMigration(db: Database) {
+  const { user_version: version } = db
+    .query<{ user_version: number }, []>("PRAGMA user_version")
+    .get()!;
+
+  if (version !== 0 && version !== schemaVersion) {
+    throw new Error(`Unsupported database schema version: ${version}`);
+  }
+
+  return version !== schemaVersion;
+}
+
+export function openDatabase(
+  path: string,
+  flags = constants.SQLITE_OPEN_READWRITE | constants.SQLITE_OPEN_CREATE,
+): Database {
+  const db = new Database(path, flags);
   try {
-    await writeFile(
-      new URL("./schema.sql", import.meta.url),
-      `CREATE TABLE IF NOT EXISTS abstractions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  original_text TEXT,
-  background TEXT,
-  objective TEXT,
-  methodology TEXT,
-  results TEXT,
-  conclusion TEXT,
-  keywords TEXT,
-  deleted_at TEXT,
-  deleted_by TEXT
-);
-`,
-      { flag: "wx" },
-    );
+    db.run("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF;");
+    const migrate = needsMigration(db);
+
+    if ((flags & constants.SQLITE_OPEN_READONLY) !== 0) {
+      if (migrate)
+        throw new Error("Workspace database must be opened with write access to upgrade.");
+
+      return db;
+    }
+
+    db.run("PRAGMA journal_mode = WAL");
+
+    if (migrate) {
+      db.transaction(() => {
+        if (!needsMigration(db)) return;
+
+        const columns = db.query<{ name: string }, []>("PRAGMA table_info(abstractions)").all();
+
+        if (columns.length) {
+          for (const [name, type] of Object.entries(legacyColumns)) {
+            if (!columns.some((column) => column.name === name)) {
+              db.run(`ALTER TABLE abstractions ADD COLUMN ${name} ${type}`);
+            }
+          }
+        }
+
+        db.run(readFileSync(schemaFile, "utf8"));
+
+        if (db.query("PRAGMA foreign_key_check").get()) {
+          throw new Error("Database upgrade failed its foreign key check.");
+        }
+
+        db.run(`PRAGMA user_version = ${schemaVersion}`);
+      }).immediate();
+    }
+
+    return db;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    db.close();
+    throw error;
   }
 }
 
-const schema = await Bun.file(new URL("./schema.sql", import.meta.url)).text();
+let defaultDatabase: Database | undefined;
 
-const db = new Database(Bun.env.DB_PATH ?? "research.sqlite", { create: true });
+function getDefaultDatabase(): Database {
+  return (defaultDatabase ??= openDatabase(Bun.env.DB_PATH ?? "research.sqlite"));
+}
 
 export function initializeDatabase() {
-  db.run(schema);
-  const columns = db.query<{ name: string }, []>("PRAGMA table_info(abstractions)").all();
-  for (const column of ["original_text", "deleted_at", "deleted_by"]) {
-    if (!columns.some((existing) => existing.name === column)) {
-      db.run(`ALTER TABLE abstractions ADD COLUMN ${column} TEXT`);
-    }
-  }
+  getDefaultDatabase();
 }
 
 export function saveAbstraction(abstraction: {
@@ -50,11 +91,13 @@ export function saveAbstraction(abstraction: {
   keywords: string | null;
   original_text: string;
 }) {
-  const statment = db.query(
-    `INSERT INTO abstractions (background, objective, methodology, results, conclusion, keywords, original_text) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  const statement = getDefaultDatabase().query(
+    `INSERT INTO abstractions (
+      background, objective, methodology, results, conclusion, keywords, original_text, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
   );
 
-  const saved = statment.run(
+  const saved = statement.run(
     abstraction.background,
     abstraction.objective,
     abstraction.methodology,
@@ -81,7 +124,7 @@ export type StoredAbstraction = {
 };
 
 export function listAbstractions() {
-  return db
+  return getDefaultDatabase()
     .query<{ id: number; preview: string }, []>(`
     SELECT id, substr(original_text, 1, 160) AS preview
     FROM abstractions
@@ -104,6 +147,7 @@ function likePattern(query: string) {
 
 export function searchAbstractions(query: string, limit: number) {
   const pattern = likePattern(query);
+  const db = getDefaultDatabase();
   const total =
     db
       .query<{ total: number }, [string]>(
@@ -129,8 +173,12 @@ export type AbstractionLookup =
   | { status: "no_source" };
 
 export function findAbstraction(id: number): AbstractionLookup {
-  const abstraction = db
-    .query<StoredAbstraction, [number]>("SELECT * FROM abstractions WHERE id = ?")
+  const abstraction = getDefaultDatabase()
+    .query<StoredAbstraction, [number]>(`
+      SELECT id, original_text, background, objective, methodology, results, conclusion, keywords,
+        deleted_at, deleted_by
+      FROM abstractions WHERE id = ?
+    `)
     .get(id);
 
   if (!abstraction) return { status: "not_found" };
@@ -150,7 +198,7 @@ export function findAbstraction(id: number): AbstractionLookup {
 
 export function softDeleteAbstraction(id: number, actor: string, at: string) {
   return (
-    db
+    getDefaultDatabase()
       .query(
         "UPDATE abstractions SET deleted_at = ?, deleted_by = ? WHERE id = ? AND deleted_at IS NULL",
       )

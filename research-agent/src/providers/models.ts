@@ -20,7 +20,7 @@ export function isAllowedModel(modelId: string): modelId is AllowedModel {
 
 export function createModel(modelId: AllowedModel): ResearchModel {
   return withPiiRedaction(
-    gatewayClient.completionModel({
+    gatewayClient().completionModel({
       modelId,
       api: "chat",
       controls: {
@@ -84,5 +84,3 @@ export async function resolveListedModel(modelId: AllowedModel): Promise<Researc
 
   return createModel(modelId);
 }
-
-export const pipelineModel = createModel("gpt-6-luna");

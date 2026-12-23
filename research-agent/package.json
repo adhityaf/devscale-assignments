@@ -8,6 +8,7 @@
     "studio": "bun src/server/studio.ts",
     "agent": "bun src/cli/agent/index.ts",
     "research": "bun src/cli/web-research.ts run",
+    "research:reset": "bun src/cli/web-research.ts run --reset",
     "eval": "bun src/cli/web-research.ts eval",
     "test": "bun test src tooling/oxlint",
     "typecheck": "bun check",
@@ -25,6 +26,7 @@
     "@anvia/sandbox": "^1.6.1",
     "@anvia/studio": "^1.6.0",
     "@clack/prompts": "^1.9.0",
+    "ipaddr.js": "^2.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

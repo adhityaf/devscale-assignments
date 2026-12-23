@@ -43,7 +43,7 @@ const auditUnavailable = () =>
     "Do not retry. Tell the user that the audit log (logs/audit.ndjson) could not be written and the action was cancelled.",
   );
 
-async function runTool<T extends ToolResult>(
+export async function runTool<T extends ToolResult>(
   options: RunToolOptions,
   run: () => T | Promise<T>,
 ): Promise<T | ToolFailure> {

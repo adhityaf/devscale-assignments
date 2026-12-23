@@ -1,7 +1,11 @@
+import type { OpenAIClient } from "@anvia/openai";
 import { ModelListingError, type ListedModel } from "@anvia/core/model-listing";
 import { createGatewayClient } from "./gateway-connection.ts";
 
-export const gatewayClient = createGatewayClient();
+let client: OpenAIClient | undefined;
+export function gatewayClient() {
+  return (client ??= createGatewayClient());
+}
 
 function listingHint(statusCode: number | undefined) {
   if (statusCode === 401 || statusCode === 403) return " Check API_KEY in .env.";
@@ -24,12 +28,14 @@ function describeListingError(error: unknown) {
 let listing: Promise<ListedModel[]> | undefined;
 
 export function listGatewayModels(): Promise<ListedModel[]> {
-  listing ??= gatewayClient.listModels().then(
-    ({ data }) => data,
-    (error: unknown) => {
-      listing = undefined;
-      throw describeListingError(error);
-    },
-  );
+  listing ??= gatewayClient()
+    .listModels()
+    .then(
+      ({ data }) => data,
+      (error: unknown) => {
+        listing = undefined;
+        throw describeListingError(error);
+      },
+    );
   return listing;
 }

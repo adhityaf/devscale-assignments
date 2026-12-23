@@ -13,6 +13,11 @@
       {
         "layers": [
           {
+            "name": "domain",
+            "files": ["src/domain/**"],
+            "allow": ["domain"]
+          },
+          {
             "name": "config",
             "files": ["src/config/**"],
             "allow": ["config"]
@@ -20,7 +25,7 @@
           {
             "name": "db",
             "files": ["src/db/**"],
-            "allow": ["db"]
+            "allow": ["db", "domain"]
           },
           {
             "name": "privacy",
@@ -45,12 +50,12 @@
           {
             "name": "agent",
             "files": ["src/agent/**"],
-            "allow": ["agent", "db", "providers", "loggers", "observability"]
+            "allow": ["agent", "domain", "db", "pipelines", "providers", "loggers", "observability"]
           },
           {
             "name": "pipelines",
             "files": ["src/pipelines/**"],
-            "allow": ["pipelines", "db", "providers"]
+            "allow": ["pipelines", "domain", "db", "providers"]
           },
           {
             "name": "server",

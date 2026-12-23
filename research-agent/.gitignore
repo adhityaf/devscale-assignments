@@ -5,9 +5,12 @@ node_modules
 out
 dist
 *.tgz
-/output/*
-!/output/apollo-landing-gap.md
-!/output/bitcoin-emission-halving.md
+.research/
+papers/
+output/*
+!/output/traffic-flow-forecasting.md
+!/output/cash-conversion-cycle.md
+!/output/methylene-blue-adsorption.md
 
 # code coverage
 coverage

@@ -9,7 +9,6 @@
     "agent": "bun src/cli/agent/index.ts",
     "research": "bun src/cli/web-research.ts run",
     "research:reset": "bun src/cli/web-research.ts run --reset",
-    "lens:password": "bun src/cli/lens-password.ts",
     "eval": "bun src/cli/web-research.ts eval",
     "test": "bun test src tooling/oxlint",
     "typecheck": "bun check",

@@ -1,31 +1,57 @@
-# Research Agent — Day 8
+# Academic Research Assistant — Day 8
 
-Given a topic, the agent searches public sources, reads relevant pages, computes a quantitative finding in a disposable Docker container, and saves a cited Markdown report in `./output/`.
+Enter a thesis title and choose a local workspace. The CLI searches OpenAlex, retrieves abstracts, stores a deduplicated collection, and compares each abstract with the title. A disposable Docker container calculates the statistics used in a Markdown literature matrix and research gap report. This screens abstracts, not full texts: a missing or weak match in the sample does not establish novelty.
 
-## Run web research
+## Start a research workspace
 
 1. Install Bun 1.4.3+ and start Docker. From this folder, run `bun install --frozen-lockfile`.
-2. Copy `.env.example` to `.env`. Set `BASE_URL` and `API_KEY` for an OpenAI-compatible gateway. Set `RESEARCH_MODEL` if the gateway does not serve `gpt-6-luna`. Set `TAVILY_API_KEY` for broad web search; otherwise discovery uses English Wikipedia. Fetch can read public HTTP(S) sources beyond Wikipedia.
-3. Start Lens using the [setup below](#producing-the-submission). Research can run without Lens; evals require the Lens URL and project keys.
+2. Copy `.env.example` to `.env` and configure `BASE_URL` and `API_KEY` for an OpenAI-compatible model with tool calling and structured output. Set `RESEARCH_MODEL` to override `gpt-6-luna`. OpenAlex has a shared public quota; use `OPENALEX_API_KEY` for your own quota. Only search terms and work IDs go to OpenAlex. The model sees the research title, abstracts and analysis, not PDFs.
+3. For evals, start Lens using the [setup below](#producing-the-submission). Set `ANVIA_LENS_BASE_URL` (`http://localhost` for the bundled stack), `ANVIA_LENS_PUBLIC_KEY`, and `ANVIA_LENS_SECRET_KEY`. Leave all three blank to run research without tracing.
 
 ```sh
-bun run research "Use Apollo 11 and Apollo 12 landing dates to calculate the elapsed days between both landings."
+bun run research
+bun run research --workspace ./thesis
+bun run research "Urban Traffic Flow Forecasting Using Spatio-Temporal Graph Neural Networks" --workspace ./thesis --limit 5 --language id
 bun run eval
 ```
 
-Use a question with a quantitative comparison. Each completed run prints a `Usage:` line with token counts and tool statistics. Every run needs a successful search, fetch, and sandbox calculation before it can save a report. Docker has no network; the host filesystem writer receives only the final report after the secret guardrail allows it. The sandbox is destroyed even when research fails.
+`bun run agent research` opens the same workflow. Confirm the destination before research starts. Use `--yes` only for an approved noninteractive run with `--workspace`. Discovery requests 1–20 new papers (`--limit`, default 5); optional `--year-from` and `--year-to` restrict publication dates to the same month and day as today (for example, 2021–2026 on 22 December means 2021-12-22 through 2026-12-22). Discovery keeps paging through OpenAlex results and broadening searches until the target count is imported or candidates are exhausted; a shortfall is recorded as `partial`. English is the default; `--language id` selects Indonesian report headings, recommendations, and human-readable analysis prose. The humanize layer translates those prose fields into the selected language. Extracted fields, requirement labels, and verbatim evidence retain their original pipeline language.
 
-The eval suite runs the same research workflow on two topics and grades the saved Markdown with `notBlank`, three `toolCalled` checks, and one LLM judge. It reports scores to Lens and exits nonzero for failed cases or reporter errors. Use the printed trace IDs to find scores in Lens. Only publish reports and logs that have been reviewed.
+LLM-written prose passes through the shared humanize layer in `src/pipelines/humanize-prose.ts` with the vendored `skills/humanizer` instructions. It applies to `explain-abstract` explanations, `match-topic` reasons/recommendations/coverage text, analyzed paper rows, and the research recommendation. When a report language is selected, the layer also translates those prose values faithfully into that language. It preserves field structure, paper/sentence IDs, numbers, URLs, quotes, and exact evidence quotes; a rewrite that drops protected content fails instead of being saved. Extraction fields and verbatim evidence are not rewritten.
+
+- `.research/research.sqlite` holds titles, papers, authors, abstract versions, runs, queries, scores, aspect details, evidence and candidate gaps in ten relational tables. No JSON columns. The original abstract CLI still uses `DB_PATH`; upgrades preserve old abstract IDs and soft deletes. Only open workspaces you trust.
+- `papers/` is optional. `--pdf` requests open-access HTTPS PDFs only (20 MiB each). Saved PDFs are numbered sequentially (`paper-1.pdf`, `paper-2.pdf`, ...) instead of using database paper IDs. Missing or failed downloads do not discard abstracts. The explorer shows actual files, while the paper browser lists records even without PDFs.
+- `output/` receives a new Markdown file per run, never a file per abstract. Browse history, rankings and gaps, export CSV/BibTeX on demand, or compare a different title against the active collection without searching again. Discovery also screens the active collection. Each run snapshots the title and scoring settings. Use `bun run research --reset --workspace <directory> --yes` (or the workspace menu's **Delete all research in this workspace**) to clear all runs, papers, reports, PDFs and exports while keeping the workspace directory.
+- The model selects search terms and recommends a follow-up. TypeScript verifies sentence IDs, calculates weighted scores and identifies an aspect with no strong match (≥75%) in the applicable abstracts. Docker computes counts, mean, median and aspect coverage without network access; unknown scores are excluded from averages. The report includes source IDs, normalized excerpts and URLs.
+
+The workflow limits discovery to six distinct queries, 16 agent turns and 15 minutes. It checks the 250,000-token budget before each model call. Secret guardrails check inputs and reports; `usageHook` logs consumption. Docker is destroyed in `finally`. Pino and audit logs stay under `logs/`. Avoid sharing personal workspaces or unreviewed output.
+
+`bun run eval` screens five papers per title in three isolated workspaces under `logs/academic-eval-*`. It prints paths and trace IDs. The suite checks the saved report, actual search/fetch/Docker calls, five distinct citations, scoring, statistics and gap grounding, plus one LLM judge per case. OpenAlex results can change. Review reports before publishing. Run `bun run typecheck`, `bun run lint` and `bun test src` for local checks.
 
 ### Day 8 submission
 
-- Generated reports: [Apollo landing gap](output/apollo-landing-gap.md) and [Bitcoin block subsidy](output/bitcoin-emission-halving.md).
-- [Terminal evidence](submission/day-8-eval.txt): `usageHook` output, trace IDs, and eval results.
-- [Lens screenshot](submission/day-8-lens.webp): 100% pass, 2 cases, 10 results.
+- Computer Science: [Urban traffic flow forecasting with spatio-temporal graph neural networks](output/traffic-flow-forecasting.md).
+- Financial Management: [Cash conversion cycle and profitability in manufacturing firms](output/cash-conversion-cycle.md).
+- Chemical Engineering: [Methylene blue adsorption using coconut shell activated carbon](output/methylene-blue-adsorption.md).
+- [Terminal evidence](submission/day-8-eval.md): generated reports, usage records, and run status.
+- [Usage hook evidence](submission/day-8-usage.md): token usage for the three completed Indonesian runs.
+- Lens evaluation: 3/3 cases and 27/27 metrics passed ([run detail](submission/lens-eval-detail.png), [runs list](submission/lens-eval-runs.png)).
+
+### Producing the submission
+
+Start Lens first, so every run below sends its trace. The compose file lives in
+[`lens/`](lens/): copy `lens/.env.example` to `lens/.env`, generate every secret it
+lists, then run `docker compose up -d` from `lens/`. Open `http://localhost`,
+create the owner account and a project, and copy the project keys into this
+folder's `.env` (`ANVIA_LENS_*`).
+
+Forgot the local Lens owner password? Reset it from this folder:
+
+```sh```
 
 ## Day 6 starter (retained)
 
-Cited below are the original CLI commands, pipeline documentation, and Day 6 evidence. They are separate from the web research workflow.
+To use the legacy abstract tools with an existing workspace, set `DB_PATH` to its `.research/research.sqlite` before starting the CLI.
 
 ### Scientific abstract reader pipeline
 
@@ -60,39 +86,6 @@ backend (traces, spans, scores, `traceId`), and **Pino** (`@anvia/logger`) write
 structured app log to `logs/anvia.ndjson`. Both observers run on every agent, with
 `primaryTrace: 'lens'`. The audit log (`logs/audit.ndjson`) is a third, separate
 record of who called which tool with which arguments.
-
-### Producing the submission
-
-Start Lens first, so every run below sends its trace. The compose file lives in
-[`lens/`](lens/): copy `lens/.env.example` to `lens/.env`, generate every secret it
-lists, then run `docker compose up -d` from `lens/`. Open `http://localhost`,
-create the owner account and a project, and copy the project keys into this
-folder's `.env` (`ANVIA_LENS_*`).
-
-Every submit item is collected in [`submission/`](submission/), one Markdown page per
-item (`1-typecheck.md` to `5-prompt-cache.md`). The CLI writes raw results to `logs/`
-(ignored by Git); the pages in `submission/`, each with a result summary and the
-cleaned console output, are the evidence.
-
-1. **`bun run typecheck` passes.** Also run `bun run test`. Output:
-   `submission/1-typecheck.md`.
-2. **Concurrency timing log.** Run `BENCH_RUNS=3 bun run agent bench`. The result
-   holds every run, the per-tool timeline, and the median summary; compare
-   `medianToolWallMs`.
-3. **Reasoning usage diff.** Run `bun run agent reasoning`. The result holds both
-   rows and the `high - low` diff.
-4. **Lens traceId + screenshot.** Run `bun run agent chat`, ask a question, and
-   answer the feedback prompt. The CLI prints the `traceId`, and the
-   `user-feedback` score is attached to it. Open that trace in Lens, take a
-   screenshot of the trace tree with the score, and save it as
-   `submission/4-lens-trace.png`. The `bench` and `reasoning` results also carry a
-   `traceId` per run.
-5. **Bonus.** Run `bun run agent cache`. The bonus asks for an Anthropic
-   `promptCache` hit, but the gateway serves no Anthropic models, so this mode
-   shows the same idea with GPT and DeepSeek, whose providers cache a repeated
-   prefix automatically. Three scenarios run three attempts each: the same prompt,
-   a different question from attempt 2, and an edited middle of the instructions
-   from attempt 2. A hit shows `cachedInputTokens > 0`.
 
 Never commit `.env` or API keys; keep [`.env.example`](.env.example) up to date.
 
@@ -451,7 +444,7 @@ src/
     ├── match-topic.ts
     ├── explain-abstract.ts
     └── source-evidence.ts         # Quote normalization and checks
-submission/                        # Day 6 submit evidence, one page per submit item
+submission/                        # Day 8 evaluation log and Lens screenshot
 tooling/
 └── oxlint/                        # Custom zstack/* lint rules, plugin, and their tests
 ```
@@ -461,18 +454,27 @@ the server starts.
 
 ## Reading the results
 
-- **Title comparison:** the model rates focus, object, method, and context, then
-  gives a relevance verdict, a reason, uncovered aspects, and a recommendation.
-  `not_stated` means the information is not mentioned; `mismatch` means the source
-  states something different. The code checks that all four aspects and the
-  evidence IDs are present, then takes quotes from the source sentences with
-  whitespace normalized. The verdict and recommendation come from the model, not
-  from a router or a score computed in code.
+- **Title comparison:** the model scores each requested aspect: focus (35%),
+  object (30%), method (20%), and context (15%). Flat fields such as `focusScore`,
+  `focusEvidenceId` and `focusEvidence` keep ratings and citations together.
+  Each aspect uses 1 for exact,
+  0.75 for strong, 0.5 for partial, 0.25 for weak, and 0 for a mismatch. Every
+  numeric score, including zero, needs a citation from the abstract. The pipeline
+  checks sentence IDs and extracts the quotes from the normalized source text.
+  An aspect absent from the title (`not_applicable`) or missing from the abstract
+  (`not_stated`) scores `null`, not zero.
+  `evidenceCoverage` divides the weight of scored aspects by the weight requested
+  in the title. If coverage is below 60% or neither focus nor object can be scored,
+  `relevance` is `insufficient_information` and `relevanceScore` is `null`.
+  Otherwise the pipeline averages the scores using only their assessed weights.
+  Without rounding, 0.75 or above is `relevant`, 0.50 to below 0.75 is
+  `partially_relevant`, and below 0.50 is `not_relevant`. These thresholds
+  are heuristics, not calibrated probabilities.
 - **Explanation:** the model drafts and evaluates against the abstract; the code
   also checks that every quote appears in the source after whitespace
   normalization. If the evaluation fails, the pipeline revises once and checks
   again. Status `passed_model_review` means that check passed; `needs_review`
-  means issues remain in `review.issues`.
+  means issues remain in `issues`.
 
 ## Limits of interpretation
 

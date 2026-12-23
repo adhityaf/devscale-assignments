@@ -170,12 +170,6 @@ ANVIA_LENS_PUBLIC_KEY=your-public-key
 ANVIA_LENS_SECRET_KEY=your-secret-key
 ```
 
-Reset password owner Lens lokal:
-
-```bash```
-
-Gunakan `--password "<value>"` untuk menentukan password sendiri atau `--email <email>` untuk account lain. Password hanya ditampilkan satu kali.
-
 Jalankan eval:
 
 ```bash
